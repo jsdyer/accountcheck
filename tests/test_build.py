@@ -89,6 +89,7 @@ class BuildTests(unittest.TestCase):
             build(self.root)
 
     def test_navigation_on_nested_pages_is_independent_of_counting(self):
+        self.edit(id="coolcode-tool-template", url="/coolcode-tool-template/", source="https://github.com/jsdyer/coolcode-tool-template")
         folder = self.root / "web" / "records"
         folder.mkdir()
         for name, markup in {
@@ -138,4 +139,27 @@ class BuildTests(unittest.TestCase):
         self.assertEqual((self.root / "dist/index.html").read_bytes(), existing)
 
 
-if __name__ == "__main__": unittest.main()
+
+class FinancePageTests(unittest.TestCase):
+    def test_accountcheck_publishes_finance_metadata_and_no_example_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(ROOT / 'web', root / 'web')
+            for name in ('tool.json', 'README.md'):
+                shutil.copy(ROOT / name, root / name)
+            build(root)
+            built = root / 'dist'
+            page = (built / 'index.html').read_text()
+            self.assertIn('href="https://coolcode.ca/accountcheck/"', page)
+            self.assertIn('data-tool-id="accountcheck"', page)
+            self.assertIn('FinanceApplication', page)
+            self.assertIn('href="./favicon.svg"', page)
+            self.assertTrue((built / 'favicon.svg').is_file())
+            self.assertTrue((built / 'config.mjs').is_file())
+            self.assertEqual(list(built.rglob('*.html')), [built / 'index.html'])
+            self.assertIn('https://itools-ioutils.fcac-acfc.gc.ca/ACT-OCC/SearchFilter-eng.aspx', page)
+            self.assertIn('Check the terms', page)
+
+
+if __name__ == "__main__":
+    unittest.main()

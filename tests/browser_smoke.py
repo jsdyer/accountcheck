@@ -1,16 +1,15 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Exercise both calculators at the production subpath and check client-side privacy."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
+
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -18,75 +17,96 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def exercise(browser, base, screenshots, width):
+    page = browser.new_page(viewport={"width": width, "height": 880})
+    page.set_default_timeout(5000)
+    errors, requests = [], []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("request", lambda request: requests.append(request.url))
+    page.route("**/assets/tool-metrics.js", lambda route: route.fulfill(
+        content_type="application/javascript", body="/* shared site asset */"))
+    page.goto(base)
+    get = lambda field: page.locator("#"+field)
+    read = lambda field: get(field).inner_text()
+    assert "Account Check" in page.locator("h1").inner_text()
+    assert get("fund").bounding_box()["y"] < 800
+    assert "$60.00" in read("quick-result")
+    assert "4.50" in read("threshold")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not any(r for r in requests if not r.startswith(base) and not r.endswith("/assets/tool-metrics.js"))
+    requests.clear()
+    page.screenshot(path=str(screenshots / f"waiver-{width}.png"), full_page=True)
+    get("miss").click()
+    assert get("months").input_value() == "11"
+    assert "$45.00" in read("quick-result")
+    get("months").fill("8")
+    assert "break even" in read("quick-result")
+    get("fee").fill('<img src=x>')
+    assert get("fee").get_attribute("aria-invalid") == "true"
+    assert get("quick-summary").is_hidden() and get("miss").is_disabled()
+    assert page.locator("img").count() == 0
+    get("restore-quick").click()
+    assert "$60.00" in read("quick-result")
+    get("plans-tab").click()
+    assert "$30.00" in read("plan-result")
+    assert get("a-net").inner_text() == "$0.00"
+    assert get("b-net").inner_text() == "-$30.00"
+    assert get("schedules").locator("tbody tr").count() == 24
+    get("dipMonth").select_option("4")
+    assert "$15.00" in read("plan-result")
+    assert "$15.00" in get("schedules").locator("tbody tr").nth(3).inner_text()
+    assert read("a-net") == read("a-subtotal") == "-$15.00"
+    get("debits").fill("12")
+    assert "$57.00" in read("plan-result") and "Plan B" in read("plan-result")
+    get("dip").fill("4500")
+    assert get("plan-summary").is_hidden() and get("breakdown").is_hidden()
+    assert get("dip").get_attribute("aria-invalid") == "true"
+    get("load").click()
+    assert get("dip").is_disabled()
+    assert get("breakdown").is_visible()
+    get("scenario").select_option(index=2)
+    get("load").click()
+    assert "$30.00" in read("plan-result") and "Plan B" in read("plan-result")
+    get("scenario").select_option(index=1)
+    get("load").click()
+    assert get("average").input_value() == "500"
+    get("scenario").select_option(index=0)
+    get("load").click()
+    get("b-term").fill("0")
+    assert get("b-promo").is_disabled() and "$60.00" in read("plan-result")
+    get("b-included").fill("")
+    assert get("b-extraFee").is_disabled() and "$12.00" in read("plan-result")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.screenshot(path=str(screenshots / f"plans-{width}.png"), full_page=True)
+    page.emulate_media(media="print")
+    assert get("print").is_hidden() and get("schedules").is_visible()
+    assert get("quick").is_hidden()
+    page.emulate_media(media="screen")
+    get("quick-tab").click()
+    assert "$60.00" in read("quick-result")
+    assert not requests, requests
+    assert not errors, errors
+    assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+    page.close()
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
+        shutil.copytree(ROOT / "dist", Path(temporary) / "accountcheck")
         server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                for mode in ("light", "dark"):
-                    page.emulate_media(color_scheme=mode)
-                    for theme in ("forest", "clay", "orchid", "lagoon", "cobalt"):
-                        ratios = page.evaluate("""theme => {
-                          document.documentElement.dataset.theme = theme;
-                          function luminance(rgb) {
-                            const values = rgb.match(/[0-9]+/g).slice(0,3).map(n => n/255)
-                              .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-                            return .2126*values[0]+.7152*values[1]+.0722*values[2];
-                          }
-                          return [['body','body'],['#status','section'],['#input','#input'],['#sample','#sample']]
-                            .map(([fg,bg]) => {
-                              const a=luminance(getComputedStyle(document.querySelector(fg)).color);
-                              const b=luminance(getComputedStyle(document.querySelector(bg)).backgroundColor);
-                              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-                            });
-                        }""", theme)
-                        assert min(ratios) >= 4.5, (theme, mode, ratios)
-                assert not errors, errors
+                browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+                for width in (1280, 360):
+                    exercise(browser, f"http://127.0.0.1:{server.server_port}/accountcheck/", screenshots, width)
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
+            print("Account Check passed at phone and desktop widths.")
         finally:
             server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":

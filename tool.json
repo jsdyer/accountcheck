@@ -1,16 +1,16 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "accountcheck",
+  "title": "Account Check",
+  "description": "Compare Canadian bank account fees and interest. See what a minimum balance costs you or test two plans over a year.",
+  "category": "money",
+  "tags": ["Canada", "banking", "chequing", "checking", "savings", "fee waiver", "debit transactions", "interest rate", "promotional rate", "minimum balance", "account comparison", "calculator"],
+  "icon": "wallet",
+  "url": "/accountcheck/",
+  "source": "https://github.com/jsdyer/accountcheck",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "The browser compares your account terms and monthly activity using simple interest before tax. Examples use fictional plans."
   }
 }
