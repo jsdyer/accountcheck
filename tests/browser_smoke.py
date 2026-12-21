@@ -41,9 +41,17 @@ def exercise(browser, base, screenshots, width):
     assert "$45.00" in read("quick-result")
     get("months").fill("8")
     assert "break even" in read("quick-result")
+    assert get("waiver-count").input_value() == "8"
+    assert get("outcomes").locator("span").count() == 13
+    assert get("outcomes").locator(".current").get_attribute("data-direction") == "even"
+    get("waiver-count").press("ArrowLeft")
+    assert get("months").input_value() == "7" and "Earning interest" in read("quick-result")
+    get("waiver-count").press("End")
+    assert get("months").input_value() == "12"
     get("fee").fill('<img src=x>')
     assert get("fee").get_attribute("aria-invalid") == "true"
     assert get("quick-summary").is_hidden() and get("miss").is_disabled()
+    assert get("quick-detail").is_hidden()
     assert page.locator("img").count() == 0
     get("restore-quick").click()
     assert "$60.00" in read("quick-result")
@@ -56,6 +64,13 @@ def exercise(browser, base, screenshots, width):
     assert "$15.00" in read("plan-result")
     assert "$15.00" in get("schedules").locator("tbody tr").nth(3).inner_text()
     assert read("a-net") == read("a-subtotal") == "-$15.00"
+    assert get("inspect-month").input_value() == "4"
+    assert get("schedules").locator("tr.marked").count() == 2
+    assert "$15.00" in read("month-lines")
+    get("prior").click()
+    assert "Waived" in read("month-lines") and "*" in read("month-lines")
+    get("following").click()
+    assert get("inspect-month").input_value() == "4"
     get("debits").fill("12")
     assert "$57.00" in read("plan-result") and "Plan B" in read("plan-result")
     get("dip").fill("4500")
@@ -80,7 +95,7 @@ def exercise(browser, base, screenshots, width):
     page.screenshot(path=str(screenshots / f"plans-{width}.png"), full_page=True)
     page.emulate_media(media="print")
     assert get("print").is_hidden() and get("schedules").is_visible()
-    assert get("quick").is_hidden()
+    assert get("quick").is_hidden() and get("month-lines").is_hidden()
     page.emulate_media(media="screen")
     get("quick-tab").click()
     assert "$60.00" in read("quick-result")

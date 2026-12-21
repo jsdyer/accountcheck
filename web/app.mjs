@@ -102,12 +102,41 @@ function verdict(el, net, a,b) {
   el.replaceChildren(amount, node('span', (net>0?a:b)+' comes out ahead'));
 }
 
+// Each position is the same annual estimate under a different number of waived months.
+const totals = [0,...months].map(count => {
+  const tick = node('span');
+  const bar = node('i');
+  tick.append(bar,node('b',String(count)));
+  $('outcomes').append(tick);
+  return {tick,bar};
+});
+$('waiver-count').max = year;
+$('waiver-count').oninput = event => {
+  $('months').value = event.target.value;
+  quickView();
+};
+function waiverStrip(input, q) {
+  const options = totals.map((_,count) => waiverCheck({...input,months:String(count)}));
+  const extent = Math.max(1,...options.map(item => Math.abs(item.net)));
+  for (const [index, {tick,bar}] of totals.entries()) {
+    const {net} = options[index];
+    tick.dataset.direction = net < 0 ? 'loss' : net > 0 ? 'gain' : 'even';
+    tick.classList.toggle('current',index === q.waived);
+    bar.style.height = net ? Math.abs(net) / extent * 50 + '%' : '2px';
+  }
+  const value = plural(q.waived,'month') + ' waived';
+  $('chosen').textContent = q.waived + ' of ' + year;
+  $('waiver-count').value = q.waived;
+  $('waiver-count').setAttribute('aria-valuetext',value + '. ' + $('quick-result').innerText.replace(/\n/g,' '));
+}
 function quickView() {
   try {
-    const q = waiverCheck(values('quick'));
-    $('quick-summary').hidden = false;
+    const input = values('quick');
+    const q = waiverCheck(input);
+    $('quick-detail').hidden = $('quick-summary').hidden = false;
     $('miss').disabled = q.waived === 0;
     verdict($('quick-result'), q.net, 'The waiver', 'Earning interest');
+    waiverStrip(input, q);
     for (const name of ['avoided','forgone']) {
       $(name).textContent = money(q[name]);
       $(name+'-bar').style.width = (100*q[name]/Math.max(q.avoided,q.forgone,1))+'%';
@@ -122,7 +151,7 @@ function quickView() {
     $('quick-formula').textContent = 'Fees saved = '+money(q.monthly)+' × '+q.waived+'. Interest = '+money(q.fund)+' × '+pct(q.gap)+'.';
   } catch (error) {
     showIssue(error,$('quick-result'));
-    $('quick-summary').hidden = true;
+    $('quick-detail').hidden = $('quick-summary').hidden = true;
     $('miss').disabled = true;
   }
 }
@@ -156,6 +185,48 @@ function schedule(name, plan) {
   scroll.append(table);
   return scroll;
 }
+const inspector = $('inspect-month');
+for (const m of months) inspector.add(new Option('Month '+m,String(m)));
+let lastProjection;
+function inspectMonth() {
+  if (!lastProjection) return;
+  const selectedMonth = Number(inspector.value);
+  $('prior').disabled = selectedMonth === 1;
+  $('following').disabled = selectedMonth === year;
+  const [a,b] = [lastProjection.a,lastProjection.b].map(plan=>plan.rows[selectedMonth-1]);
+  const label = 'Month ' + selectedMonth;
+  $('month-label').textContent = label;
+  const tbody = $('month-lines').tBodies[0];
+  tbody.replaceChildren();
+  const entries = [
+    ['Annual rate', row => pct(row.annual) + (row.promo ? '*' : '')],
+    ['Interest', row => money(row.earned)],
+    ['Account fee', row => row.waived ? 'Waived' : money(row.charge)],
+    ['Extra debits', row => money(row.debitFees)],
+    ['Net', row => money(row.net)]
+  ];
+  for (const [key,format] of entries) {
+    const tr = tbody.insertRow();
+    const th = node('th',key);
+    th.scope = 'row';
+    tr.append(th);
+    tr.insertCell().textContent = format(a);
+    tr.insertCell().textContent = format(b);
+  }
+  $('month-summary').textContent = label + ' net. Plan A ' + money(a.net) + ', Plan B ' + money(b.net) + '.';
+  for (const table of $('schedules').querySelectorAll('tbody')) {
+    for (const row of table.rows)
+      row.classList.toggle('marked',row.sectionRowIndex === selectedMonth-1);
+  }
+}
+inspector.onchange = inspectMonth;
+for (const [id,step] of [['prior',-1],['following',1]]) {
+  $(id).onclick = () => {
+    inspector.value = String(Number(inspector.value) + step);
+    inspectMonth();
+    if ($(id).disabled) inspector.focus({preventScroll:true});
+  };
+}
 function planView() {
   const input = {usage:values('usage'), a:values('a'), b:values('b')};
   $('dip').disabled = input.usage.dipMonth === '0';
@@ -180,7 +251,10 @@ function planView() {
     }
     $('plan-detail').textContent = explanations.join(' ') + ' Rates are annual. An asterisk (*) marks a promotion. The debits column shows extra charges.';
     $('schedules').replaceChildren(schedule('Plan A',result.a),schedule('Plan B',result.b));
+    lastProjection = result;
+    inspectMonth();
   } catch (error) {
+    lastProjection = undefined;
     showIssue(error,$('plan-result'));
     $('a-subtotal').textContent = $('b-subtotal').textContent = '—';
     $('plan-summary').hidden = $('breakdown').hidden = true;
@@ -199,6 +273,7 @@ function restoreQuick() {
   quickView();
 }
 function loadExample() {
+  inspector.value = '1';
   const sample = examples[$('scenario').selectedIndex];
   for (const group of ['usage','a','b']) fill(group,sample[group]);
   planView();
@@ -212,6 +287,7 @@ restoreQuick();
 loadExample();
 $('quick-fields').addEventListener('input',quickView);
 document.querySelector('.plan-fields').addEventListener('input', event => {
+  if (event.target.id === 'dipMonth' && event.target.value !== '0') inspector.value = event.target.value;
   if (event.target.id !== 'scenario') planView();
 });
 $('miss').onclick = () => {

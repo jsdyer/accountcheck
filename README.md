@@ -16,6 +16,8 @@ Enter the extra money you need to keep aside, the monthly fee, the annual rate g
 
 The alternative pays the account fee every month and keeps the extra cash in savings for a year. Both scenarios hold their balances constant. The waiver advantage is the monthly fee times the number of waived months, less the extra cash times the rate gap divided by 100. The break-even rate gap divides fees avoided by the extra balance, then multiplies by 100. There is no such rate when no extra cash is needed. The minimum whole months needed to cover the extra interest use the annual interest rounded to cents.
 
+The slider runs the same annual estimate for every possible number of waived months. Each bar shows the difference from the savings alternative on one symmetric scale. Positive values extend above the centre line and negative values below it. The selected count updates the input, the dollar amounts and the break-even text. Use the left and right arrow keys to change the count one month at a time.
+
 ### Compare two plans
 
 Choose a fictional example and select **Load example**, or replace any number. Both plans use the same average balance, usual lowest balance and number of monthly debits. To simulate a missed waiver in just one month, choose that month and change its lowest balance. This changes eligibility without changing the monthly average used for interest.
@@ -25,6 +27,8 @@ Choose a fictional example and select **Load example**, or replace any number. B
 - The promotional rate is the total annual rate covering the entire average balance for the initial number of months specified. After that the regular rate applies. Set promo months to 0 to skip it.
 - Monthly net equals simple interest on the average balance at the applicable annual percentage divided by 1,200, less the account fee and the price of any debits above the allowance. The yearly net sums all twelve monthly amounts. A negative number means charges exceeded interest.
 - Example A starts with a $15 monthly fee waived at $4,000 and earns no interest. Example B at $4,000 earns $90 over a year, pays $48 in monthly fees and incurs $72 in extra debit fees at 18 debits per month. A finishes $30 ahead. A single drop to $3,900 cuts that lead to $15.
+
+In **Month by month**, choose a month to line up the two plans’ rates, fees and net amounts. Both schedules highlight that same month. Choosing a lower month selects it in the comparison. Loading a new example returns the comparison to month one.
 
 The estimates are before tax and exclude compounding, daily accrual, tiers, caps, rewards, overdrafts, service charges outside the specified fees and promotional eligibility restrictions. The waiver check rounds interest once per year. Plan comparisons round it each month. Both round half cents up. Actual bank calculations and terms may differ. This is an illustration, with no bank endorsements or personalized advice.
 
