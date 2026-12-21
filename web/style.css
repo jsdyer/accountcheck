@@ -267,3 +267,11 @@ footer {border-top:1px solid #d2c0d5}
   .scroll,fieldset {break-inside:avoid}
   footer::before {content:"Account Check · Illustrative simple interest before tax. See coolcode.ca/accountcheck/ for assumptions. ";display:block}
 }
+
+@media screen {
+  nav[aria-label="Common uses"] {margin:0 0 1rem}
+  nav[aria-label="Common uses"] a {display:flex;align-items:center;gap:.65rem;background:#dbf9ec;color:#183e3b;padding:.65rem 1rem;border:1px solid #95c9b7;border-radius:10px;font-weight:700;font-size:.95rem}
+  nav[aria-label="Common uses"] a::before {content:"%";background:#174842;color:#fff;border-radius:50%;padding:.2rem .5rem;font-family:ui-monospace,monospace;transform:rotate(-12deg)}
+  nav[aria-label="Common uses"] a::after {content:"→";margin-left:auto}
+}
+@media print { nav[aria-label="Common uses"] {display:none} }

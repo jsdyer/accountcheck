@@ -1,9 +1,9 @@
 {
   "id": "accountcheck",
   "title": "Account Check",
-  "description": "Compare Canadian bank account fees and interest. See what a minimum balance costs you or test two plans over a year.",
+  "description": "Compare Canadian bank fees and interest. Check a fee waiver, compare two plans or find out what a short savings promo pays after fees.",
   "category": "money",
-  "tags": ["Canada", "banking", "chequing", "checking", "savings", "fee waiver", "debit transactions", "interest rate", "promotional rate", "minimum balance", "account comparison", "calculator"],
+  "tags": ["Canada", "banking", "chequing", "checking", "savings", "fee waiver", "debit transactions", "interest rate", "promotional rate", "new deposits", "HISA", "transfer delay", "minimum balance", "account comparison", "calculator"],
   "icon": "wallet",
   "url": "/accountcheck/",
   "source": "https://github.com/jsdyer/accountcheck",
@@ -11,6 +11,6 @@
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser compares your account terms and monthly activity using simple interest before tax. Examples use fictional plans."
+    "detail": "Your account terms, transfer dates and fees feed a local simple-interest comparison before tax. Examples use fictional plans."
   }
 }

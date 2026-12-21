@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en-CA" data-theme="cobalt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="referrer" content="no-referrer">
+  <title>Savings promo calculator for Canada · Is it worth switching? · CoolCode</title>
+  <link rel="icon" href="{{ASSET_PREFIX}}favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">
+  <link rel="stylesheet" href="{{ASSET_PREFIX}}offer.css">
+  <script type="module" src="{{ASSET_PREFIX}}offer.mjs"></script>
+  {{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+  <a class="skip" href="#calculator">Skip to calculator</a>
+  <header class="site"><a href="https://coolcode.ca/">← CoolCode.ca</a><div><a href="#method">How it works</a><a href="{{SOURCE_URL}}">Source</a></div></header>
+  <main>
+    <div class="intro">
+      <div class="intro-copy">
+        <a class="series" href="../">Account Check</a>
+        <h1>{{TITLE}}</h1>
+        <p>{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
+      </div>
+      <svg class="wallet" viewBox="0 0 340 208" fill="none" aria-hidden="true">
+        <defs>
+          <pattern id="days" x="14" width="28" height="18" patternUnits="userSpaceOnUse">
+            <rect x="3" y="1" width="21" height="13" rx="2" fill="#b6e3d6"/>
+          </pattern>
+          <g id="loonie" stroke="#37253f" stroke-width="2.7">
+            <path d="M-40 0v6a40 9 0 1 0 80 0v-6" fill="#dc8a42"/>
+            <ellipse rx="40" ry="9" fill="#ffd488"/><ellipse rx="28" ry="5" stroke="#bd722d" stroke-width="1.6"/>
+            <path d="M-32 6v5M-24 7v5M-16 8v5M-8 9v5M0 9v5M8 9v5M16 8v5M24 7v5M32 6v5" stroke-width="1.5"/>
+          </g>
+        </defs>
+        <ellipse cx="176" cy="179" rx="145" ry="14" fill="#a7789a" opacity=".28"/>
+        <g transform="translate(50,35) rotate(-7 97 68)" stroke="#37253f" stroke-width="3" stroke-linecap="round">
+          <path d="M5 5h190l22 140H27Z" fill="#247267"/>
+          <rect x="3" y="5" width="194" height="141" rx="10" fill="#f4ca91"/>
+          <rect width="194" height="139" rx="10" fill="#fff9e9"/>
+          <path d="M0 41V10Q0 0 10 0H184Q194 0 194 10V41Z" fill="#ef715d"/>
+          <path d="M28 -7v21M57 -7v21M86 -7v21M115 -7v21M144 -7v21M173 -7v21" stroke-width="7"/>
+          <path d="M28 -7v18M57 -7v18M86 -7v18M115 -7v18M144 -7v18M173 -7v18" stroke="#fff6ce" stroke-width="2"/>
+          <rect x="14" y="54" width="168" height="72" fill="url(#days)" stroke="none"/>
+          <circle cx="95" cy="98" r="19" stroke="#cc4532" stroke-width="4"/>
+          <path d="M86 96l8 8 14 -19" stroke="#1b544c" stroke-width="5"/>
+        </g>
+        <g transform="translate(253,168)">
+          <use href="#loonie"/><use href="#loonie" y="-8"/><use href="#loonie" y="-16"/>
+          <use href="#loonie" y="-24"/><use href="#loonie" y="-32"/><use href="#loonie" y="-40"/>
+          <use href="#loonie" y="-48"/><use href="#loonie" y="-56"/>
+        </g>
+        <g transform="translate(192,178)"><use href="#loonie"/><use href="#loonie" y="-8"/><use href="#loonie" y="-16"/></g>
+        <path d="M287 43Q286 61 268 62Q286 63 287 81Q288 63 306 62Q288 61 287 43ZM25 90Q25 103 12 103Q25 103 25 116Q25 103 38 103Q25 103 25 90Z" fill="#fff9df" stroke="#37253f" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <noscript><p>Enable JavaScript to change the figures. In the fictional example, moving $10,000 at 5% for 118 earning days pays $161.64. Staying at 3% for 120 days pays $98.63. After $20 in fees, moving earns $43.01 more before tax.</p></noscript>
+    <div id="calculator" tabindex="-1" hidden>
+      <a id="jump" href="#receipt"></a>
+      <div class="quick-layout">
+        <section class="paper" id="inputs" aria-labelledby="terms">
+          <div class="topline"><h2 id="terms">Compare offers</h2><button class="plain" id="reset">Reset example</button></div>
+          <p>Start with fictional figures or enter your own. Use Canadian dollars and annual rates. Your entries stay in this tab.</p>
+          <div class="fields">
+            <label>Amount to move<span class="input">$<input id="amount" inputmode="decimal" autocomplete="off"></span></label>
+            <label>Extra fees in total<span class="input">$<input id="fees" inputmode="decimal" autocomplete="off"></span></label>
+            <label>Rate if you stay<span class="input"><input id="stayRate" inputmode="decimal" autocomplete="off">%</span></label>
+            <label>Total promo rate<span class="input"><input id="promoRate" inputmode="decimal" autocomplete="off" aria-describedby="rates-help">%</span></label>
+          </div>
+          <p id="rates-help" class="note">Include the regular rate in the promo rate. A 1% base plus 4 percentage points gives 5% in total.</p>
+          <h3>How many days will it earn?</h3>
+          <div class="fields dates">
+            <label>Transfer starts<span class="input"><input id="start" type="date" autocomplete="off"></span></label>
+            <label>Last promo day<span class="input"><input id="end" type="date" autocomplete="off"></span></label>
+          </div>
+          <div class="lengths" id="lengths">Set the last day from the start</div>
+          <label class="delay">Days earning no interest in transit<span class="input"><input id="delay" inputmode="numeric" autocomplete="off"></span></label>
+          <p class="note">Use the bank’s actual deadline if the clock has already started. Count only days when neither account pays interest.</p>
+          <h3>Which dollars qualify?</h3>
+          <label class="rule">Offer applies to
+            <select id="eligibility" autocomplete="off">
+              <option value="all">All transfers</option>
+              <option value="new">New money only</option>
+            </select>
+          </label>
+          <div id="gap" hidden>
+            <label>Gap to the reference balance<span class="input">$<input id="excluded" inputmode="decimal" autocomplete="off" aria-describedby="gap-help"></span></label>
+            <p id="gap-help" class="note">If the bank recorded $8,000 and you now have $5,000 there, the first $3,000 fills the gap. Enter 0 if you’re already at or above the reference balance.</p>
+          </div>
+          <div class="fields">
+            <label>Remaining cap<span class="input">$<input id="cap" inputmode="decimal" autocomplete="off" placeholder="No cap" aria-describedby="cap-help"></span></label>
+            <label>Regular rate<span class="input"><input id="regularRate" inputmode="decimal" autocomplete="off" aria-describedby="cap-help">%</span></label>
+          </div>
+          <p class="note" id="cap-help">Enter the room left under the offer limit. Leave blank for unlimited or use 0 if you’ve used it all. The destination’s regular rate applies to any money above the cap or outside the offer, then to the full transfer after expiry.</p>
+          <p class="error" id="error" role="alert"></p>
+          <a class="jump" href="#receipt">See the comparison ↓</a>
+        </section>
+        <div>
+          <section class="ticket" id="receipt" tabindex="-1" aria-label="Interest comparison">
+            <div class="topline" id="period"></div>
+            <p class="result" role="status" aria-atomic="true"><strong id="net"></strong><span id="outcome"></span></p>
+            <div id="breakdown">
+              <div class="money"><span>Interest if you move</span><b id="move"></b></div>
+              <div class="money"><span>Less extra fees</span><b id="cost"></b></div>
+              <div class="money"><span>Less interest if you stay</span><b id="stay"></b></div>
+              <div class="timeline" aria-hidden="true"><i id="lost"></i></div>
+              <p id="timing"></p>
+              <p id="split"></p>
+              <p id="threshold"></p>
+              <a href="#after">What happens after expiry? ↓</a>
+            </div>
+            <a href="#method">What the estimate includes</a>
+          </section>
+          <section class="paper" id="variants" aria-labelledby="what-if">
+            <h2 id="what-if">What if the offer changes?</h2>
+            <p>Extra dollars through expiry after fees at different transfer amounts and total promo rates. A minus means staying earns more.</p>
+            <div class="scroll" tabindex="0" role="region" aria-label="Change in interest after fees by amount and rate">
+              <table id="cases"><caption class="sr">Gain or loss from moving in Canadian dollars</caption><thead></thead><tbody></tbody></table>
+            </div>
+            <p class="note">Your figures are highlighted. Each row uses the same cap, excluded amount, fees and dates.</p>
+          </section>
+        </div>
+      </div>
+      <section class="paper" id="after" tabindex="-1" aria-labelledby="after-title">
+        <div>
+          <h2 id="after-title">What if I leave it there after the promo?</h2>
+          <p id="after-rates"></p>
+          <p id="catch-up" role="status"></p>
+        </div>
+        <dl aria-label="Total gain or loss from moving, including the promo and fees">
+          <div><dt>30 days later</dt><dd id="day30"></dd></div>
+          <div><dt>90 days later</dt><dd id="day90"></dd></div>
+        </dl>
+      </section>
+      <div class="tools">
+        <button class="print" id="print">Print comparison</button>
+        <button class="plain" id="share">Copy calculator link</button>
+        <span id="copied" role="status">The link opens the example without your entries.</span>
+      </div>
+    </div>
+
+    <div class="more" id="method">
+      <div>
+        <h2>What the estimate includes</h2>
+        <p>Staying earns interest on the entire amount from the transfer start through the last promo day, including both dates. Moving earns nothing during the days in transit. Each remaining day, qualifying dollars earn the total promo rate and the rest earns the destination’s regular rate.</p>
+        <p>Multiply each balance by its annual rate as a decimal and its earning days, then divide by 365. Round each account’s combined interest once to cents. Subtract all extra fees and the interest you’d earn by staying. The minimum rate is the lowest total promo rate to four decimal places that covers both costs.</p>
+        <p>After expiry, keep the balance in place with no further fees. Add the full transfer times the difference between the regular and stay rates times the extra days divided by 365. Round this change once to cents. The day the advantage disappears is the first day the rounded loss equals or exceeds the gain at expiry.</p>
+        <p>This illustration assumes constant rates and balances in ordinary non-registered savings. It excludes tax, compounding, access restrictions, account tiers and payout conditions. Check whether you need to keep the account open for the bonus. Actual results may differ.</p>
+      </div>
+      <div>
+        <h2>Check the fine print</h2>
+        <p>Confirm the activation date, eligibility, maximum balance and payout rules in your own offer. For an example of a reference balance, see <a href="https://www.simplii.com/content/dam/simplii-public-assets/documents/pdf/promotional-savings-rate-offer-hisa-bb1.pdf">Simplii’s 2024 terms (PDF)</a>. We don’t track current offers.</p>
+        <p>The Financial Consumer Agency of Canada explains <a href="https://www.canada.ca/en/financial-consumer-agency/services/banking/bank-accounts/savings-account.html">savings rates, fees and interest</a> and provides an <a href="https://itools-ioutils.fcac-acfc.gc.ca/ACT-OCC/SearchFilter-eng.aspx">account comparison tool</a>.</p>
+        <p>Planning beyond the promo? <a href="../">Compare two plans over a year</a> or <a href="https://coolcode.ca/bankfamily/">check which institution owns a banking brand</a>.</p>
+        <p>Only the page visit counts toward CoolCode’s aggregate statistics. We never send or save your entries. Printing includes your figures.</p>
+      </div>
+    </div>
+  </main>
+  <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>
+</body>
+</html>

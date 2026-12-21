@@ -1,0 +1,85 @@
+.intro p:first-of-type::after {content:none}
+body {background:linear-gradient(#e2f3ea,#f5eee9 540px,#f5eff6)}
+.site {border-color:#aacbbd}
+.intro h1 {font-size:clamp(3rem,5.4vw,4.85rem);line-height:1.02;max-width:19ch}
+.series {color:#175a4f}
+.series::before {background:repeating-linear-gradient(115deg,#267264 0 3px,transparent 3px 5px)}
+#inputs {border-top-color:#277565}
+#inputs .topline {color:var(--night);font:inherit;text-transform:none;letter-spacing:normal;gap:.5rem;flex-wrap:wrap}
+#inputs h3 {margin-top:1.4rem;padding-top:1.1rem;border-top:1px dashed #b3a7b7}
+#inputs .fields {margin:.8rem 0 .6rem}
+#inputs .fields label {display:flex;flex-direction:column;justify-content:flex-end}
+#inputs .plain {padding:4px}
+.dates input {font-size:1rem}
+.rule,.delay,#gap {display:block;margin-top:.9rem}
+.rule select {margin-top:.4rem;text-overflow:ellipsis}
+.delay {display:flex;align-items:center;justify-content:space-between;gap:1em}
+.delay .input {flex:0 0 5.5rem;margin:0}
+.lengths {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}
+.lengths button {font-size:.85rem;border:1px solid #96bfb6;background:#eef8f6;color:#155549;padding:.4rem .6rem}
+.lengths button:hover {background:#d3ede6}
+#inputs .error:not(:empty) {color:#962016}
+#jump {display:none}
+#receipt {background:#183f3c;border-color:#79d4b0;scroll-margin-top:4rem}
+#receipt .topline,#receipt a {color:#d9f3ed}
+#receipt .result strong {font-size:clamp(2rem,5vw,4rem)}
+#breakdown {margin-top:1.2rem}
+.money {padding:.45rem 0;border-bottom:1px solid #ffffff36;font-size:1rem}
+.money b {margin-left:auto;overflow-wrap:anywhere}
+.timeline {height:12px;background:var(--green);margin:1.35rem 0 .6rem;border-radius:4px;overflow:hidden}
+.timeline i {display:block;height:100%;background:repeating-linear-gradient(120deg,#ffae8a 0 4px,#ba684e 4px 6px)}
+#timing,#split {font-size:.91rem;color:#def7f3}
+#split {margin-top:.3rem}
+#threshold {font-weight:700;margin-top:1rem;color:var(--green)}
+#variants {margin-top:1.2rem}
+#variants h2 {font-size:1.4rem}
+.scroll {margin-top:.85rem}
+.scroll table {font-size:clamp(.77rem,1.14vw,.95rem)}
+#cases th,#cases td {padding:.7rem .3rem}
+#cases td {font-weight:500}
+#cases td[aria-current] {background:#b9f4dc;color:#103f37;font-weight:800;box-shadow:inset 0 0 0 2px #14765a}
+#after {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:1.25rem;border-color:#aa93b9;border-top-color:#643585;margin-top:1.2rem;scroll-margin-top:4rem;break-inside:avoid}
+#after h2 {font-size:1.4rem}
+#after p {margin-top:.5rem;font-size:.95rem}
+#catch-up {font-weight:700}
+#after dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:.6rem}
+#after dl div {padding:.9rem;background:#f8f4f9;border-radius:.7rem;font-size:.9rem}
+#after dd {font-size:1.2rem;font-weight:750;margin:.25rem 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#after [data-direction=gain] {color:#126053}
+#after [data-direction=loss] {color:#982c19}
+@media(max-width:880px),print {#after {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px) {
+  #after dl div {padding:.65rem;font-size:.82rem}
+  #after dd {font-size:1.02rem}
+}
+.tools {flex-wrap:wrap;gap:.35rem}
+#copied {overflow-wrap:anywhere}
+.more {margin-top:1.8rem}
+@media (min-width:761px) and (max-width:960px), (max-width:420px) {
+  #inputs .dates {grid-template-columns:minmax(0,1fr)}
+  .rule select {font-size:1rem}
+}
+@media(max-width:760px) {
+  .intro h1 {max-width:71%;font-size:clamp(1.95rem,7vw,3rem)}
+  #jump {display:block;position:sticky;top:0;z-index:2;margin-bottom:.7rem;background:#183f3c;color:white;padding:.65rem .9rem;border-radius:8px;font-size:.95rem;font-weight:700;text-align:center;overflow-wrap:anywhere}
+  #inputs input,#inputs select {scroll-margin-top:6rem}
+  #inputs .topline h2 {font-size:1.3rem}
+  #inputs .plain {font-size:.84rem}
+  .scroll table {font-size:clamp(.72rem,3.2vw,.96rem)}
+}
+@media(max-width:440px) {
+  .paper,.ticket {padding:1rem}
+  #inputs .fields label {font-size:.85rem}
+  #cases th,#cases td {padding:.6rem .15rem}
+  .tools button {padding:.6rem;font-size:.85rem}
+}
+@media print {
+  #jump,.jump,.lengths,#reset,.tools,.timeline {display:none}
+  .quick-layout {display:block}
+  #receipt * {color:black!important}
+  #receipt,#variants,#inputs {break-inside:avoid;margin:0 0 12pt}
+  #inputs .fields {gap:3pt;margin:5pt 0}
+  #inputs h3,.rule,.delay,#gap {padding:0;margin:7pt 0 0}
+  #cases td[aria-current] {border:2px solid}
+  #inputs .note {font-size:9pt}
+}

@@ -23,3 +23,13 @@ export const examples = [
 ];
 
 export const limits = {balance:100000000, fee:100000, count:100000, rate:100};
+
+// A fictional, non-registered savings offer. An empty cap means no limit.
+// Dates include both endpoints. Durations are shortcuts, not eligibility rules.
+export const offerExample = {
+  amount:10000, stayRate:3, promoRate:5, regularRate:1, fees:20,
+  start:'2027-01-01', end:'2027-04-30', delay:2,
+  eligibility:'all', excluded:0, cap:''
+};
+export const offerLengths = [120, 153];
+export const maxOfferDays = 730;

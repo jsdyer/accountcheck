@@ -1,4 +1,4 @@
-"""Exercise both calculators at the production subpath and check client-side privacy."""
+"""Exercise all calculators at the production subpath and check client-side privacy."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -99,6 +99,52 @@ def exercise(browser, base, screenshots, width):
     page.emulate_media(media="screen")
     get("quick-tab").click()
     assert "$60.00" in read("quick-result")
+    assert not requests, requests
+    assert not errors, errors
+    assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+    page.get_by_role("link", name="Is a savings promo worth switching for?").click()
+    page.wait_for_url(base+"savings-promo/")
+    assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://coolcode.ca/accountcheck/savings-promo/"
+    assert read("net") == "$43.01" and read("stay") == "$98.63"
+    assert "3.6694%" in read("threshold")
+    assert get("amount").bounding_box()["y"] < 800
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.screenshot(path=str(screenshots / f"offer-{width}.png"), full_page=True)
+    requests.clear()
+    if width < 761:
+        assert "$43.01" in read("jump")
+        get("jump").click()
+        assert get("receipt").bounding_box()["y"] <= 100
+    assert read("day30") == "$26.57 ahead" and read("day90") == "$6.31 behind"
+    assert "79 days" in read("catch-up") and "2027" in read("catch-up")
+    get("regularRate").fill("3")
+    assert read("net") == "$43.01" and read("day90") == "$43.01 ahead"
+    assert "steady" in read("catch-up")
+    get("regularRate").fill("1")
+    get("eligibility").select_option("new")
+    get("excluded").fill("3000")
+    get("cap").fill("4000")
+    assert "$4,000.00" in read("split") and "$6,000.00" in read("split")
+    assert "less by moving" in read("outcome")
+    assert page.locator("#cases [aria-current]").inner_text() == "-"+read("net")
+    page.get_by_role("button",name="153 days").click()
+    assert get("end").input_value() == "2027-06-02" and "151 days" in read("timing")
+    get("delay").fill("154")
+    assert get("breakdown").is_hidden() and get("variants").is_hidden()
+    assert get("delay").get_attribute("aria-invalid") == "true" and get("after").is_hidden()
+    get("delay").fill("153")
+    assert "no earning days" in read("threshold")
+    get("amount").fill("100000000")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    get("share").click()
+    page.wait_for_function("document.querySelector('#copied').innerText.startsWith('Link copied')")
+    assert page.evaluate("navigator.clipboard.readText()") == "https://coolcode.ca/accountcheck/savings-promo/"
+    get("reset").click()
+    assert get("excluded").is_hidden() and read("net") == "$43.01"
+    page.emulate_media(media="print")
+    assert get("print").is_hidden() and get("receipt").is_visible() and get("variants").is_visible()
+    assert get("after").is_visible()
     assert not requests, requests
     assert not errors, errors
     assert page.evaluate("localStorage.length + sessionStorage.length") == 0
