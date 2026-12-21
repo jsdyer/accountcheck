@@ -20,7 +20,7 @@ The slider runs the same annual estimate for every possible number of waived mon
 
 ### Compare two plans
 
-Choose a fictional example and select **Load example**, or replace any number. Both plans use the same average balance, usual lowest balance and number of monthly debits. To simulate a missed waiver in just one month, choose that month and change its lowest balance. This changes eligibility without changing the monthly average used for interest.
+[Open the annual comparison](https://coolcode.ca/accountcheck/#plans). The link opens the two-plan view directly and carries no figures. Choose a fictional example and select **Load example**, or replace any number. Both plans use the same average balance, usual lowest balance and number of monthly debits. To simulate a missed waiver in just one month, choose that month and change its lowest balance. This changes eligibility without changing the monthly average used for interest.
 
 - The monthly fee applies unless the lowest balance equals or exceeds the waiver minimum. Leave that minimum blank for a fee that always applies.
 - A blank debit allowance means unlimited. Use 0 if every transaction costs money. Count the same types of chargeable debits on both sides.

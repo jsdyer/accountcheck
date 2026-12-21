@@ -297,7 +297,20 @@ $('miss').onclick = () => {
 $('restore-quick').onclick = restoreQuick;
 $('load').onclick = loadExample;
 $('print').onclick = () => window.print();
-$('quick-tab').onclick = () => setView('quick');
-$('plans-tab').onclick = () => setView('plans');
+// Keep shared links on the selected calculator without including form data.
+for (const mode of ['quick','plans']) {
+  $(mode+'-tab').onclick = () => {
+    setView(mode);
+    const url = new URL(location.href);
+    url.hash = mode === 'plans' ? 'plans' : '';
+    history.replaceState(history.state,'',url);
+  };
+}
+function linkedView() {
+  if (!location.hash || ['#quick','#quick-result'].includes(location.hash)) setView('quick');
+  if (['#plans','#plan-result','#breakdown'].includes(location.hash)) setView('plans');
+}
 document.querySelector('.switches').hidden = document.querySelector('.tools').hidden = false;
 setView('quick');
+linkedView();
+window.addEventListener('hashchange',linkedView);

@@ -29,6 +29,7 @@ def exercise(browser, base, screenshots, width):
     get = lambda field: page.locator("#"+field)
     read = lambda field: get(field).inner_text()
     assert "Account Check" in page.locator("h1").inner_text()
+    assert get("quick").is_visible() and get("plans").is_hidden()
     assert get("fund").bounding_box()["y"] < 800
     assert "$60.00" in read("quick-result")
     assert "4.50" in read("threshold")
@@ -56,7 +57,7 @@ def exercise(browser, base, screenshots, width):
     get("restore-quick").click()
     assert "$60.00" in read("quick-result")
     get("plans-tab").click()
-    assert "$30.00" in read("plan-result")
+    assert "$30.00" in read("plan-result") and page.url == base+"#plans"
     assert get("a-net").inner_text() == "$0.00"
     assert get("b-net").inner_text() == "-$30.00"
     assert get("schedules").locator("tbody tr").count() == 24
@@ -148,6 +149,15 @@ def exercise(browser, base, screenshots, width):
     assert not requests, requests
     assert not errors, errors
     assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+    page.emulate_media(media="screen")
+    page.get_by_role("link", name="Compare two plans over a year").click()
+    page.wait_for_url(base+"#plans")
+    assert get("plans").is_visible() and get("quick").is_hidden()
+    assert get("plans-tab").get_attribute("aria-pressed") == "true"
+    assert "$30.00" in read("plan-result")
+    get("quick-tab").click()
+    assert page.url == base and get("quick").is_visible()
+    assert not errors, errors
     page.close()
 
 
